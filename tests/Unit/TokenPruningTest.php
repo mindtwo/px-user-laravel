@@ -47,6 +47,25 @@ test('model:prune deletes tokens beyond the retention period', function () {
         ->and(PxUserToken::query()->find($active->id))->not->toBeNull();
 });
 
+test('model:prune deletes the expired tokens in chunks without loading them', function () {
+    $user = User::factory()->create(['px_user_id' => 'user-123']);
+
+    foreach (range(1, 5) as $day) {
+        makeToken($user, now()->subDays(30 + $day));
+    }
+    $active = makeToken($user, now()->addHour());
+
+    $loadedTokens = 0;
+    PxUserToken::retrieved(function () use (&$loadedTokens) {
+        $loadedTokens++;
+    });
+
+    $this->artisan('model:prune', ['--model' => [PxUserToken::class], '--chunk' => 2])->assertSuccessful();
+
+    expect($loadedTokens)->toBe(0)
+        ->and(PxUserToken::query()->pluck('id')->all())->toBe([$active->id]);
+});
+
 test('retention period is configurable', function () {
     $user = User::factory()->create(['px_user_id' => 'user-123']);
     config(['px-user.token_retention_days' => 1]);

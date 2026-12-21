@@ -10,6 +10,9 @@ Updates should follow the [Keep a CHANGELOG](http://keepachangelog.com/) princip
 - `RefreshPxUserSession::failedRefresh()`, a no-op hook that runs after a failed refresh has ended the session; override it to add handling
 - `PxUserTokenRefreshEvent::$userData`: the user's `PxUserDataWithPermissions`, fetched live (not from the px-user data cache) with the new access token after a refresh, honouring `extended_products_on_login`. Listeners can pick up changed roles and permissions without calling PX themselves. The constructor requires it as third argument, so code that creates the event itself must pass it. When the lookup fails the new tokens stay stored, but no event is dispatched and `refreshSession()` returns false, so `RefreshPxUserSession` ends the session as for any failed refresh. `FakePxUser` passes the faked user data
 
+### Changed
+- `PxUserToken` uses `MassPrunable` instead of `Prunable`: `model:prune` deletes the expired tokens in chunks with one query each instead of loading and deleting every token. No model events (`deleting`, `deleted`) and no `pruning()` hook run for pruned tokens anymore
+
 ### Deprecated
 - Nothing
 

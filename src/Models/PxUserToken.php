@@ -4,8 +4,8 @@ namespace mindtwo\PxUserLaravel\Models;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 
@@ -31,7 +31,7 @@ use Illuminate\Support\Carbon;
  */
 class PxUserToken extends Model
 {
-    use Prunable;
+    use MassPrunable;
 
     /**
      * {@inheritDoc}
@@ -72,6 +72,9 @@ class PxUserToken extends Model
      * Removes tokens that have been expired or revoked for longer than the
      * configured retention period. Tokens without a `valid_until` never expire
      * and are therefore never pruned.
+     *
+     * Mass pruning deletes them in chunks with one query each: the tokens are
+     * not loaded, so no model events fire for them.
      */
     public function prunable(): Builder
     {
